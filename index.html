@@ -1,0 +1,382 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Three Months of Us</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Playfair+Display:ital,wght@0,600;1,500&family=Special+Elite&display=swap" rel="stylesheet">
+
+<style>
+  :root {
+    --paper: #f6efe3;
+    --paper-dark: #eadfca;
+    --ink: #3b2f2a;
+    --rose: #d9778b;
+    --sage: #9bb59a;
+    --butter: #f2d684;
+    --sky: #a9c8dc;
+    --tape: rgba(240, 214, 132, .75);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'Special Elite', 'Courier New', monospace;
+    color: var(--ink);
+    background:
+      radial-gradient(circle at 20% 10%, rgba(255,255,255,.5), transparent 40%),
+      repeating-linear-gradient(0deg, rgba(120,90,50,.035) 0 2px, transparent 2px 5px),
+      var(--paper);
+    line-height: 1.7;
+    overflow-x: hidden;
+  }
+  .hand { font-family: 'Caveat', 'Comic Sans MS', cursive; }
+  .serif { font-family: 'Playfair Display', Georgia, serif; }
+
+  /* ---------- cover ---------- */
+  .cover {
+    min-height: 100vh;
+    display: grid;
+    place-items: center;
+    text-align: center;
+    padding: 2rem 1.25rem;
+    position: relative;
+  }
+  .cover-card {
+    background: #fffaf0;
+    padding: 3rem 2rem 2.5rem;
+    max-width: 520px;
+    width: 100%;
+    box-shadow: 0 2px 4px rgba(0,0,0,.12), 0 18px 40px rgba(80,50,30,.18);
+    transform: rotate(-1.5deg);
+    position: relative;
+  }
+  .cover-card::before, .cover-card::after {
+    content: ""; position: absolute; width: 110px; height: 30px;
+    background: var(--tape); top: -14px;
+    box-shadow: 0 1px 2px rgba(0,0,0,.1);
+  }
+  .cover-card::before { left: 14%; transform: rotate(-8deg); }
+  .cover-card::after  { right: 14%; transform: rotate(7deg); }
+  .cover small { letter-spacing: .3em; text-transform: uppercase; font-size: .75rem; opacity: .7; }
+  .cover h1 { font-size: clamp(2.4rem, 8vw, 3.8rem); line-height: 1.1; margin: .8rem 0; }
+  .cover h1 em { color: var(--rose); }
+  .cover p.sub { font-size: 1.7rem; color: var(--rose); }
+  .scroll-hint { margin-top: 2rem; font-size: 1.5rem; animation: bob 2s ease-in-out infinite; display: inline-block; }
+  @keyframes bob { 50% { transform: translateY(8px); } }
+
+  /* ---------- chapters ---------- */
+  main { max-width: 980px; margin: 0 auto; padding: 0 1.25rem 4rem; }
+  .chapter {
+    margin: 4rem 0 6rem;
+    opacity: 0; transform: translateY(30px);
+    transition: opacity .8s ease, transform .8s ease;
+  }
+  .chapter.visible { opacity: 1; transform: none; }
+  .chapter-head { text-align: center; margin-bottom: 2rem; }
+  .chapter-head .month {
+    display: inline-block; background: var(--c, var(--rose)); color: #fff;
+    padding: .15rem 1rem; font-size: 1.5rem; transform: rotate(-2deg);
+    box-shadow: 2px 3px 0 rgba(0,0,0,.12);
+  }
+  .chapter-head h2 { font-size: clamp(1.8rem, 5vw, 2.6rem); margin-top: .6rem; }
+  .chapter-head .date { font-size: 1.4rem; opacity: .7; }
+
+  .page {
+    display: grid; gap: 2rem; align-items: start;
+    grid-template-columns: 1.1fr 1fr;
+  }
+  @media (max-width: 720px) { .page { grid-template-columns: 1fr; } }
+
+  .note {
+    background: #fffdf6;
+    padding: 1.6rem 1.5rem;
+    box-shadow: 0 2px 3px rgba(0,0,0,.1), 0 10px 24px rgba(80,50,30,.12);
+    background-image: repeating-linear-gradient(transparent 0 31px, rgba(110,160,200,.25) 31px 32px);
+    line-height: 32px;
+    transform: rotate(.8deg);
+    position: relative;
+  }
+  .note::before {
+    content: ""; position: absolute; top: -13px; left: 40%;
+    width: 90px; height: 26px; background: var(--tape); transform: rotate(3deg);
+  }
+  .note p + p { margin-top: 32px; }
+
+  .photos { display: flex; flex-wrap: wrap; gap: 1.2rem; justify-content: center; }
+  .polaroid {
+    background: #fff; padding: .7rem .7rem 0; width: 215px;
+    box-shadow: 0 2px 4px rgba(0,0,0,.15), 0 12px 24px rgba(80,50,30,.18);
+    transition: transform .3s ease, box-shadow .3s ease;
+    transform: rotate(var(--r, 0deg));
+    position: relative;
+    cursor: default;
+  }
+  .polaroid:hover { transform: rotate(0deg) scale(1.06); z-index: 5; box-shadow: 0 4px 6px rgba(0,0,0,.18), 0 20px 36px rgba(80,50,30,.25); }
+  .polaroid::before {
+    content: ""; position: absolute; top: -10px; left: 50%; width: 70px; height: 22px;
+    background: var(--tape); transform: translateX(-50%) rotate(var(--t, -4deg));
+  }
+  .polaroid .frame {
+    aspect-ratio: 1; background: var(--paper-dark); overflow: hidden;
+    display: grid; place-items: center; text-align: center;
+    color: rgba(59,47,42,.45); font-size: .8rem; padding: .5rem;
+  }
+  .polaroid img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .polaroid figcaption { font-size: 1.35rem; text-align: center; padding: .5rem 0 .7rem; line-height: 1.2; }
+
+  .stickers { margin-top: 1.5rem; display: flex; gap: .6rem; flex-wrap: wrap; justify-content: center; }
+  .sticker {
+    background: var(--c, var(--butter)); padding: .25rem .9rem; border-radius: 999px;
+    font-size: 1.3rem; transform: rotate(var(--r, 0deg));
+    box-shadow: 1px 2px 0 rgba(0,0,0,.12);
+  }
+
+  /* ---------- ticket / list of little things ---------- */
+  .little-things {
+    margin-top: 1.5rem; background: #fff; padding: 1rem 1.3rem;
+    border-left: 6px solid var(--c, var(--rose));
+    box-shadow: 0 6px 16px rgba(80,50,30,.1);
+  }
+  .little-things h3 { font-size: 1.6rem; color: var(--c, var(--rose)); }
+  .little-things ul { list-style: none; }
+  .little-things li::before { content: "♡ "; color: var(--c, var(--rose)); }
+
+  /* ---------- birthday ---------- */
+  .finale { text-align: center; margin: 4rem 0; }
+  .envelope {
+    display: inline-block; background: var(--rose); color: #fff;
+    padding: 1rem 2.2rem; font-size: 1.8rem; border: none; cursor: pointer;
+    box-shadow: 3px 5px 0 rgba(0,0,0,.18); transform: rotate(-1.5deg);
+    transition: transform .2s;
+  }
+  .envelope:hover { transform: rotate(1deg) scale(1.05); }
+  .letter {
+    max-width: 560px; margin: 2rem auto 0; background: #fffaf0; padding: 2rem 1.8rem;
+    box-shadow: 0 2px 4px rgba(0,0,0,.12), 0 18px 40px rgba(80,50,30,.18);
+    font-size: 1.7rem; line-height: 1.5; text-align: left;
+    display: none; transform: rotate(.6deg);
+  }
+  .letter.open { display: block; animation: pop .6s ease; }
+  @keyframes pop { from { opacity: 0; transform: translateY(20px) rotate(.6deg); } }
+  .letter .sig { text-align: right; margin-top: 1rem; color: var(--rose); }
+
+  footer { text-align: center; padding: 2rem 1rem 3rem; opacity: .6; font-size: 1.3rem; }
+
+  /* floating hearts */
+  .heart { position: fixed; bottom: -30px; pointer-events: none; animation: rise linear forwards; z-index: 50; }
+  @keyframes rise { to { transform: translateY(-110vh) rotate(25deg); opacity: 0; } }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { animation: none !important; transition: none !important; }
+    .chapter { opacity: 1; transform: none; }
+  }
+</style>
+</head>
+<body>
+
+<header class="cover">
+  <div>
+    <div class="cover-card">
+      <small id="cover-kicker"></small>
+      <h1 class="serif" id="cover-title"></h1>
+      <p class="sub hand" id="cover-sub"></p>
+    </div>
+    <div class="scroll-hint hand">scroll ↓</div>
+  </div>
+</header>
+
+<main id="chapters"></main>
+
+<section class="finale" id="finale">
+  <p class="hand" style="font-size:1.8rem;margin-bottom:1rem">one last thing...</p>
+  <button class="envelope hand" id="open-letter">open me ✉</button>
+  <div class="letter hand" id="letter"></div>
+</section>
+
+<footer class="hand" id="footer"></footer>
+
+<script>
+/* ==========================================================
+   ✏️  EDIT EVERYTHING HERE  ✏️
+   This is the only part you need to change.
+
+   PHOTOS: put your pictures in a folder called "photos" next to
+   this file, then set  src: "photos/yourpicture.jpg"
+   Leave src empty ("") to show a blank polaroid.
+   ========================================================== */
+const SCRAPBOOK = {
+  herName: "Her Name",          // <- her name
+  yourName: "Your Name",        // <- your name
+  coverKicker: "A little scrapbook for",
+  coverSub: "three months of us",
+
+  chapters: [
+    {
+      color: "#d9778b",
+      month: "The Beginning",
+      title: "The day we met",
+      date: "Write the date here",
+      story: [
+        "Write about the first time you met. Where were you? What was she wearing? What was the very first thing you noticed?",
+        "What were you nervous about? What made you want to see her again?"
+      ],
+      photos: [
+        { src: "", caption: "the first photo of us" },
+        { src: "", caption: "where it all started" }
+      ],
+      stickers: ["butterflies", "first impressions", "no turning back"],
+      littleThings: []
+    },
+    {
+      color: "#e5a04a",
+      month: "October",
+      title: "Falling for you",
+      date: "October",
+      story: [
+        "What did October look like? First dates, first inside jokes, the first time you realised you really liked her.",
+        "Add a favourite memory from this month."
+      ],
+      photos: [
+        { src: "", caption: "caption here" },
+        { src: "", caption: "caption here" },
+        { src: "", caption: "caption here" }
+      ],
+      stickers: ["first date", "inside joke", "autumn walks"],
+      littleThings: [
+        "Something small she did that you loved",
+        "A song, a place, a meal",
+        "A thing she said that made you laugh"
+      ]
+    },
+    {
+      color: "#9bb59a",
+      month: "November",
+      title: "Getting comfortable",
+      date: "November",
+      story: [
+        "November: when it started feeling like something real. Cosy nights, meeting friends, learning her little habits.",
+        "Add a favourite memory from this month."
+      ],
+      photos: [
+        { src: "", caption: "caption here" },
+        { src: "", caption: "caption here" },
+        { src: "", caption: "caption here" }
+      ],
+      stickers: ["cosy nights", "my favourite person"],
+      littleThings: [
+        "Another tiny thing you adore about her",
+        "A new tradition you two have",
+        "A moment you'll never forget"
+      ]
+    },
+    {
+      color: "#a9c8dc",
+      month: "December",
+      title: "And now, her birthday",
+      date: "December",
+      story: [
+        "December, and her birthday. What are you looking forward to? What do you hope the next months look like?",
+        "Add a favourite memory from this month."
+      ],
+      photos: [
+        { src: "", caption: "caption here" },
+        { src: "", caption: "caption here" }
+      ],
+      stickers: ["happy birthday", "to be continued"],
+      littleThings: []
+    }
+  ],
+
+  birthdayLetter: [
+    "Happy birthday, [her name]!",
+    "Three months doesn't feel like very long, but it's already some of my favourite memories. Write your real message here: what she means to you, what you're grateful for, what you can't wait for.",
+  ],
+  signature: "love, [your name]",
+  footer: "made with love, for [her name]"
+};
+
+/* ==========================================================
+   Below here is the engine. You shouldn't need to touch it.
+   ========================================================== */
+const $ = (s) => document.querySelector(s);
+const esc = (t) => String(t).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const rotations = [-4, 3, -2, 4, -3, 2];
+
+document.title = `${SCRAPBOOK.herName}'s scrapbook`;
+$('#cover-kicker').textContent = SCRAPBOOK.coverKicker;
+$('#cover-title').innerHTML = `<em>${esc(SCRAPBOOK.herName)}</em>`;
+$('#cover-sub').textContent = SCRAPBOOK.coverSub;
+
+$('#chapters').innerHTML = SCRAPBOOK.chapters.map((ch, ci) => {
+  const photos = ch.photos.map((p, i) => `
+    <figure class="polaroid" style="--r:${rotations[(i + ci) % rotations.length]}deg; --t:${i % 2 ? 5 : -5}deg">
+      <div class="frame">${p.src ? `<img src="${esc(p.src)}" alt="${esc(p.caption)}" loading="lazy">` : 'add a photo'}</div>
+      <figcaption class="hand">${esc(p.caption)}</figcaption>
+    </figure>`).join('');
+
+  const stickers = ch.stickers.map((s, i) => {
+    const colors = ['#f2d684', '#f3b6c2', '#c9dcc8', '#c5dbe8'];
+    return `<span class="sticker hand" style="--c:${colors[i % 4]}; --r:${rotations[i % 6]}deg">${esc(s)}</span>`;
+  }).join('');
+
+  const little = ch.littleThings.length ? `
+    <div class="little-things hand" style="--c:${ch.color}">
+      <h3>little things I loved</h3>
+      <ul>${ch.littleThings.map(t => `<li>${esc(t)}</li>`).join('')}</ul>
+    </div>` : '';
+
+  return `
+  <section class="chapter" style="--c:${ch.color}">
+    <div class="chapter-head">
+      <span class="month hand">${esc(ch.month)}</span>
+      <h2 class="serif">${esc(ch.title)}</h2>
+      <div class="date hand">${esc(ch.date)}</div>
+    </div>
+    <div class="page">
+      <div>
+        <div class="note">${ch.story.map(p => `<p>${esc(p)}</p>`).join('')}</div>
+        ${little}
+      </div>
+      <div>
+        <div class="photos">${photos}</div>
+        <div class="stickers">${stickers}</div>
+      </div>
+    </div>
+  </section>`;
+}).join('');
+
+$('#letter').innerHTML =
+  SCRAPBOOK.birthdayLetter.map(p => `<p style="margin-bottom:.8rem">${esc(p)}</p>`).join('') +
+  `<p class="sig">${esc(SCRAPBOOK.signature)}</p>`;
+$('#footer').textContent = SCRAPBOOK.footer;
+
+/* scroll reveal */
+const io = new IntersectionObserver((entries) => {
+  entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); io.unobserve(e.target); } });
+}, { threshold: .15 });
+document.querySelectorAll('.chapter').forEach(c => io.observe(c));
+
+/* hearts */
+function hearts(n) {
+  for (let i = 0; i < n; i++) {
+    const h = document.createElement('div');
+    h.className = 'heart';
+    h.textContent = ['♥', '♡', '❤'][i % 3];
+    h.style.left = Math.random() * 100 + 'vw';
+    h.style.fontSize = (16 + Math.random() * 26) + 'px';
+    h.style.color = ['#d9778b', '#f3b6c2', '#e5a04a'][i % 3];
+    h.style.animationDuration = (3 + Math.random() * 3) + 's';
+    h.style.animationDelay = (Math.random() * .8) + 's';
+    document.body.appendChild(h);
+    setTimeout(() => h.remove(), 7000);
+  }
+}
+$('#open-letter').addEventListener('click', () => {
+  $('#letter').classList.toggle('open');
+  hearts(24);
+  $('#letter').scrollIntoView({ behavior: 'smooth', block: 'center' });
+});
+</script>
+</body>
+</html>
